@@ -6,7 +6,7 @@
   "scripts": {
     "test": "vitest run",
     "run":"node server.js",
-    "populate_db":"node seed.js"
+    "populate":"node seed.js"
   },
   "keywords": [],
   "author": "Pascu Ioana-Georgia",
