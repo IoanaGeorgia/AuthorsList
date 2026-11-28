@@ -18,8 +18,8 @@ async function startApp(){
         await sequelise.authenticate()
         await sequelise.sync()
 
-        app.listen(PORT,()=>{
-            console.log("App started on port: http://localhost:", PORT)
+        app.listen(PORT, ()=>{
+            console.log(`App started on port: http://localhost:${PORT}`)
         })
 
     }catch(e){

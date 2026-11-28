@@ -95,6 +95,7 @@ function populateFormFromURL() {
   }
 }
 
+// make sure there is not 2 modals opened at the same time
 function hideOtherSections() {
   if (deleteSection) deleteSection.style.display = "none";
   if (addSection) addSection.style.display = "none";
@@ -209,12 +210,20 @@ modifyForm?.addEventListener("submit", async (e) => {
 
     const result = await res.json();
     const updatedRecord = result.data ?? { ...currentRecord, ...payload };
+    const updatedId = String(currentRecord.id);
 
     closeModal();
 
     if (typeof onUpdatedCallback === "function") {
       await onUpdatedCallback(updatedRecord);
     }
+
+    requestAnimationFrame(() => {
+      const nextEditBtn = document.querySelector(
+        `.edit-btn[data-id="${CSS.escape(updatedId)}"]`
+      );
+      nextEditBtn?.focus({ preventScroll: true });
+    });
   } catch (err) {
     console.error("Modify failed:", err);
     showError(err.message || "Could not update entry.");

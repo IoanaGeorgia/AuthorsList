@@ -43,6 +43,7 @@ function writeFormToURL() {
 
   params.set("modal", "add");
 
+  // if a parameter is not set, no need to use in the url
   for (const key of URL_PARAMS) {
     if (key === "available") {
       if (values.available) params.set("available", "1");
@@ -53,10 +54,13 @@ function writeFormToURL() {
     }
   }
 
-  const newUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}${location.hash}`;
+  // for now no hash
+  const newUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}`;
+  // this so we no reload the page because we just want the url
   history.replaceState(null, "", newUrl);
 }
 
+// when the modal is closed, the url is cleared
 function clearFormFromURL() {
   clearTimeout(urlWriteTimer);
   urlWriteTimer = null;
@@ -65,7 +69,7 @@ function clearFormFromURL() {
   URL_PARAMS.forEach((k) => params.delete(k));
   params.delete("modal");
   params.delete("id");
-  const newUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}${location.hash}`;
+  const newUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}`;
   history.replaceState(null, "", newUrl);
 }
 

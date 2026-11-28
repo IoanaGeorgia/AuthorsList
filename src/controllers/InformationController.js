@@ -9,7 +9,6 @@ export const getData = async (req, res) => {
 
         return res.status(200).json({ message: "Data fetched successfully", data: allInformation })
 
-
     } catch (e) {
         console.log("Server error in getData: ", e)
         return res.status(500).json({ error: "Server error" })
@@ -55,10 +54,7 @@ export const addEntry = async (req, res) => {
         const author = typeof rawAuthor === "string" ? rawAuthor.trim() : "";
         const country = typeof rawCountry === "string" ? rawCountry.trim() : "";
         const pageNumber = Number(rawPageNumber);
-        const available =
-            rawAvailable === undefined || rawAvailable === null || rawAvailable === ""
-                ? 0
-                : normalizeAvailable(rawAvailable);
+        const available = rawAvailable === undefined || rawAvailable === null || rawAvailable === "" ? 0 : normalizeAvailable(rawAvailable);
 
         if (!title) {
             return res.status(400).json({ error: "Title is required." });
@@ -189,5 +185,5 @@ function normalizeAvailable(value) {
     }
     return null;
 }
-
+// this is the same regex from frontend
 const AUTHOR_REGEX = /^[\p{L} .'-]+$/u;

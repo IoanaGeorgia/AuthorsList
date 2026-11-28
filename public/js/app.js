@@ -55,6 +55,7 @@ function renderTable() {
         return;
     }
 
+    // fragment for the bulk insertion
     const fragment = document.createDocumentFragment();
 
     records.forEach((item) => {
@@ -121,6 +122,7 @@ table?.querySelectorAll("th[data-sort]").forEach((th) => {
 });
 
 textSearch.addEventListener("input", (e) => {
+    // normalised the query to lowercase from here
     currentQuery = e.target.value.trim().toLowerCase();
     renderTable();
 });

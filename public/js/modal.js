@@ -14,6 +14,8 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
+
+// as task mentioned, close on ESC is available 
 function handleEscapeKey(e) {
   if (e.key === "Escape" && isModalOpen()) {
     closeModal();
@@ -23,6 +25,7 @@ function handleEscapeKey(e) {
 function getFocusableElements() {
   if (!modalOverlay) return [];
   return Array.from(modalOverlay.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    // here check if any parent is set to display none or if any element already focused
     (el) => el.offsetParent !== null || el === document.activeElement
   );
 }
@@ -56,6 +59,9 @@ function handleFocusTrap(e) {
 export function isModalOpen() {
   return Boolean(modalOverlay?.classList.contains("is-open"));
 }
+
+// scrollbar-gutters:stable css property has issues on Chrome and leaves a white line
+// I manually stop the scroll and manually calculate scrollbar
 
 function setBodyScrollLock(locked) {
   const html = document.documentElement;
@@ -105,6 +111,7 @@ export function closeModal() {
   document.removeEventListener("keydown", handleEscapeKey);
   document.removeEventListener("keydown", handleFocusTrap);
 
+  // i used this time to sync with the transition
   setTimeout(() => {
     if (!isModalOpen()) {
       setBodyScrollLock(false);

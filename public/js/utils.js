@@ -1,3 +1,4 @@
+// this to check if author has numbers in it or some symbols
 const AUTHOR_REGEX = /^[\p{L} .'-]+$/u;
 
 export function escapeHtml(value) {

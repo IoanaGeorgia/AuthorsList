@@ -1,5 +1,6 @@
 import { openModal, closeModal } from "./modal.js";
 import { setParams, clearModalParams } from "./urlState.js";
+import { escapeHtml } from "./utils.js";
 
 const deleteEntryModalBtn = document.getElementById("deleteEntryModalBtn");
 const deletePreview = document.getElementById("deletePreview");
@@ -9,13 +10,7 @@ let onDeletedCallback = null;
 let getRecordsFn = () => [];
 let deleteEndpointBase = "/api/delete";
 
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replaceAll("&", "&")
-    .replaceAll("<", "<")
-    .replaceAll(">", ">")
-}
-
+// inside the form i put data from the entry we wanna delete
 function renderPreview(record) {
   if (!deletePreview) return;
 

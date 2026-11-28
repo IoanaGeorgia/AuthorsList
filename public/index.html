@@ -7,6 +7,7 @@
     <title>Mega Lorem Ipsum - Pascu Ioana-Georgia</title>
 
     <meta name="description" content="Technical task - Pascu Ioana-Georgia">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
@@ -25,7 +26,6 @@
         <p class="title">Database records</p>
 
         <div class="tableWrapper">
-
             <div class="interactionArea">
                 <div class="searchArea">
                     <label for="textSearch">Search by author name:</label>
@@ -77,34 +77,27 @@
 
             <form id="addEntry" novalidate>
                 <p class="info">Add a new entry</p>
-
                 <label>
                     Title
                     <input type="text" name="title" required />
                 </label>
-
                 <label>
                     Author
                     <input type="text" name="author" required />
                 </label>
-
                 <label>
                     Pages
                     <input type="number" name="pageNumber" min="1" required />
                 </label>
-
                 <label>
                     Country
                     <input type="text" name="country" required />
                 </label>
-
                 <label>
                     <input type="checkbox" name="available" />
                     Available
                 </label>
-
                 <p class="form-error" id="addErrorMsg"></p>
-
                 <div class="modalButtons">
                     <button type="button" id="cancelModal" class="actionBtn muted">Cancel</button>
                     <button type="submit" id="submitAddBtn" class="actionBtn">Save</button>
@@ -113,34 +106,27 @@
 
             <form id="modifyEntry" novalidate>
                 <p class="info">Modify entry</p>
-
                 <label>
                     Title
                     <input type="text" name="title" required />
                 </label>
-
                 <label>
                     Author
                     <input type="text" name="author" required />
                 </label>
-
                 <label>
                     Pages
                     <input type="number" name="pageNumber" min="1" required />
                 </label>
-
                 <label>
                     Country
                     <input type="text" name="country" required />
                 </label>
-
                 <label class="checkbox-row">
                     <input type="checkbox" name="available" />
                     Available
                 </label>
-
                 <p class="form-error" id="modifyErrorMsg"></p>
-
                 <div class="modalButtons">
                     <button type="button" class="actionBtn muted cancel-modal-btn">Cancel</button>
                     <button type="submit" id="submitModifyBtn" class="actionBtn">Save changes</button>
@@ -151,5 +137,4 @@
     </div>
 
 </body>
-
 </html>

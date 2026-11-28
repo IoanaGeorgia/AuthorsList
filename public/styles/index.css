@@ -6,14 +6,11 @@ body {
    font-family: "Montserrat", sans-serif;
 }
 
-
 * {
   margin: 0px;
   padding: 0px;
   box-sizing: border-box
 }
-
-
 
 :root {
   --generalPadding: 25px;
@@ -35,7 +32,7 @@ button {
   cursor: pointer;
   border: none;
   border-radius: 20px;
-  padding: 15px 25px;
+  padding: 10px 15px;
 }
 
 header {
@@ -49,6 +46,11 @@ header {
 .companyName {
   color: var(--accentColor);
   font-size: 1.8rem;
+}
+@media(max-width:400px){
+  .companyName{
+    font-size: 1rem;
+  }
 }
 
 footer {
@@ -84,7 +86,7 @@ main {
   justify-content: space-between;
   align-items: center;
   margin: auto;
-    margin-top: var(--generalPadding);
+  margin-top: var(--generalPadding);
 }
 
 @media(max-width:600px) {
@@ -119,7 +121,6 @@ main {
   max-width: 1300px;
   margin: auto;
   margin-top: var(--generalPadding);
-  -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -128,14 +129,13 @@ table {
   margin: auto;
   margin-top: var(--generalPadding);
   border: 2px solid var(--accentColor);
-  font-size: 1.1rem;
+  font-size: 0.9rem;
   min-width: 700px;
 }
 
 
 table thead {
   background-color: var(--accentColor);
-  min-height: 40px;
 }
 
 table th {
