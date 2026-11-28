@@ -88,6 +88,7 @@ export function openModal({ onClose = null } = {}) {
   onCloseCallback = typeof onClose === "function" ? onClose : null;
 
   setBodyScrollLock(true);
+  modalOverlay.setAttribute("aria-hidden", "false");
   modalOverlay.classList.add("is-open");
 
   document.addEventListener("keydown", handleEscapeKey);
@@ -122,6 +123,7 @@ export function closeModal() {
     previouslyFocusedElement.focus();
   }
   previouslyFocusedElement = null;
+  modalOverlay.setAttribute("aria-hidden", "true");
 
   const cb = onCloseCallback;
   onCloseCallback = null;

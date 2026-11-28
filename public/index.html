@@ -40,13 +40,13 @@
                 <table id="recordsTable">
                     <thead>
                         <tr>
-                            <th data-sort="id">ID</th>
-                            <th data-sort="title">Title</th>
-                            <th data-sort="author">Author</th>
-                            <th data-sort="pageNumber">Pages</th>
-                            <th data-sort="country">Country</th>
-                            <th data-sort="available">Available</th>
-                            <th data-sort="createdAt">Created At</th>
+                            <th data-sort="id" aria-sort="none"><button type="button">ID</button></th>
+                            <th data-sort="title" aria-sort="none"><button type="button">Title</button></th>
+                            <th data-sort="author" aria-sort="none"><button type="button">Author</button></th>
+                            <th data-sort="pageNumber" aria-sort="none"><button type="button">Pages</button></th>
+                            <th data-sort="country" aria-sort="none"><button type="button">Country</button></th>
+                            <th data-sort="available" aria-sort="none"><button type="button">Available</button></th>
+                            <th data-sort="createdAt" aria-sort="none"><button type="button">Created At</button></th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -62,9 +62,9 @@
         created by <a href="https://github.com/IoanaGeorgia">Pascu Ioana-Georgia</a>
     </footer>
 
-    <div id="modalOverlay">
+    <div id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="modalBody">
-            <button id="closeModalBtn">×</button>
+            <button id="closeModalBtn" aria-label="Close modal">×</button>
 
             <div id="deleteEntry">
                 <p class="info">Are you sure you want to delete this entry?</p>
@@ -137,4 +137,5 @@
     </div>
 
 </body>
+
 </html>

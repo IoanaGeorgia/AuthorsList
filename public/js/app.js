@@ -11,8 +11,27 @@ let allRecords = [];
 let currentSort = { key: null, direction: 1 };
 let currentQuery = "";
 
+// loading on table
+function renderLoadingRow() {
+    if (!recordsBody) return;
+    recordsBody.innerHTML = `
+      <tr class="loading-row">
+        <td colspan="8" aria-live="polite">
+          <div class="table-loader">
+            <span class="loader-spinner" aria-hidden="true"></span>
+            <span>Loading records...</span>
+          </div>
+        </td>
+      </tr>
+    `;
+}
+
 async function loadRecords() {
+    renderLoadingRow();
+
     try {
+        // uncomment this line to simulate a longer call, sqlite is fast so you can barely see the loader
+        // await new Promise((resolve) => setTimeout(resolve, 1500));
         const response = await fetch("/api/getData");
         const result = await response.json();
 
@@ -88,8 +107,13 @@ function renderTable() {
 function updateSortIndicators() {
     table?.querySelectorAll("th[data-sort]").forEach((th) => {
         th.classList.remove("sort-asc", "sort-desc");
+
         if (th.dataset.sort === currentSort.key) {
-            th.classList.add(currentSort.direction === 1 ? "sort-asc" : "sort-desc");
+            const isAsc = currentSort.direction === 1;
+            th.classList.add(isAsc ? "sort-asc" : "sort-desc");
+            th.setAttribute("aria-sort", isAsc ? "ascending" : "descending");
+        } else {
+            th.setAttribute("aria-sort", "none");
         }
     });
 }
