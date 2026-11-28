@@ -64,8 +64,8 @@ export const addEntry = async (req, res) => {
             return res.status(400).json({ error: "Title is required." });
         }
 
-        if (!author) {
-            return res.status(400).json({ error: "Author is required." });
+        if (!author || author.length < 2 || author.length > 100 || !AUTHOR_REGEX.test(author)) {
+            return res.status(400).json({ error: "Author is invalid." });
         }
 
         if (!Number.isInteger(pageNumber) || pageNumber <= 0) {
@@ -86,7 +86,7 @@ export const addEntry = async (req, res) => {
             pageNumber,
             country,
             available,
-        })
+        });
 
         if (!newEntry) {
             return res.status(500).json({ error: "Entry could not be created." });
@@ -96,83 +96,88 @@ export const addEntry = async (req, res) => {
             message: "Entry successfully created",
             data: newEntry,
         });
-
-
     } catch (e) {
-        console.log("Server error in addEntry: ", e)
-        return res.status(500).json({ error: "Server error" })
+        console.log("Server error in addEntry: ", e);
+        return res.status(500).json({ error: "Server error" });
     }
-}
-
+};
 
 export const modifyEntry = async (req, res) => {
-  try {
-    const numericId = Number(req.params.id);
-    if (!Number.isInteger(numericId) || numericId <= 0) {
-      return res.status(400).json({ error: "A valid numeric id is required." });
+    try {
+        const rawId = req.params?.id;
+        const rawTitle = req.body?.title;
+        const rawAuthor = req.body?.author;
+        const rawPageNumber = req.body?.pageNumber;
+        const rawCountry = req.body?.country;
+        const rawAvailable = req.body?.available;
+
+        const numericId = Number(rawId);
+        const title = typeof rawTitle === "string" ? rawTitle.trim() : "";
+        const author = typeof rawAuthor === "string" ? rawAuthor.trim() : "";
+        const country = typeof rawCountry === "string" ? rawCountry.trim() : "";
+        const pageNumber = Number(rawPageNumber);
+        const available = rawAvailable !== undefined ? normalizeAvailable(rawAvailable) : undefined;
+
+        if (!Number.isInteger(numericId) || numericId <= 0) {
+            return res.status(400).json({ error: "A valid numeric id is required." });
+        }
+
+        const entry = await Information.findByPk(numericId);
+        if (!entry) {
+            return res.status(404).json({ error: "Entry not found in the database." });
+        }
+
+        const updates = {};
+
+        if (rawTitle !== undefined) {
+            if (!title) {
+                return res.status(400).json({ error: "Title cannot be empty." });
+            }
+            updates.title = title;
+        }
+
+        if (rawAuthor !== undefined) {
+            if (!author || author.length < 2 || author.length > 100 || !AUTHOR_REGEX.test(author)) {
+                return res.status(400).json({ error: "Author is invalid." });
+            }
+            updates.author = author;
+        }
+
+        if (rawPageNumber !== undefined) {
+            if (!Number.isInteger(pageNumber) || pageNumber <= 0) {
+                return res.status(400).json({ error: "pageNumber must be a positive integer." });
+            }
+            updates.pageNumber = pageNumber;
+        }
+
+        if (rawCountry !== undefined) {
+            if (!country) {
+                return res.status(400).json({ error: "Country cannot be empty." });
+            }
+            updates.country = country;
+        }
+
+        if (rawAvailable !== undefined) {
+            if (available === null) {
+                return res.status(400).json({ error: "available must be 0 or 1." });
+            }
+            updates.available = available;
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ error: "No valid fields provided for update." });
+        }
+
+        await entry.update(updates);
+
+        return res.status(200).json({
+            message: "Entry successfully updated",
+            data: entry,
+        });
+    } catch (e) {
+        console.log("Server error in editEntry: ", e);
+        return res.status(500).json({ error: "Server error" });
     }
-
-    const entry = await Information.findByPk(numericId);
-    if (!entry) {
-      return res.status(404).json({ error: "Entry not found in the database." });
-    }
-
-    const updates = {};
-
-    if (req.body?.title !== undefined) {
-      const title = String(req.body.title).trim();
-      if (!title) {
-        return res.status(400).json({ error: "Title cannot be empty." });
-      }
-      updates.title = title;
-    }
-
-    if (req.body?.author !== undefined) {
-      const author = String(req.body.author).trim();
-      if (!author || author.length < 2 || author.length > 100 || !AUTHOR_REGEX.test(author)) {
-        return res.status(400).json({ error: "Author is invalid." });
-      }
-      updates.author = author;
-    }
-
-    if (req.body?.pageNumber !== undefined) {
-      const pageNumber = Number(req.body.pageNumber);
-      if (!Number.isInteger(pageNumber) || pageNumber <= 0) {
-        return res.status(400).json({ error: "pageNumber must be a positive integer." });
-      }
-      updates.pageNumber = pageNumber;
-    }
-
-    if (req.body?.country !== undefined) {
-      const country = String(req.body.country).trim();
-      if (!country) {
-        return res.status(400).json({ error: "Country cannot be empty." });
-      }
-      updates.country = country;
-    }
-
-    if (req.body?.available !== undefined) {
-      const available = normalizeAvailable(req.body.available);
-      if (available === null) {
-        return res.status(400).json({ error: "available must be 0 or 1." });
-      }
-      updates.available = available;
-    }
-
-    if (Object.keys(updates).length === 0) {
-      return res.status(400).json({ error: "No valid fields provided for update." });
-    }
-
-    await entry.update(updates);
-
-    return res.status(200).json({
-      message: "Entry successfully updated",
-      data: entry,
-    });
-  } catch (e) {
-    console.error("Server error in modifyEntry:", e);
-    return res.status(500).json({ error: "Server error" });
-  }
 };
 
 function normalizeAvailable(value) {

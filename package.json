@@ -4,7 +4,9 @@
   "description": "Technical test",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "run":"node server.js",
+    "populate_db":"node seed.js"
   },
   "keywords": [],
   "author": "Pascu Ioana-Georgia",
@@ -14,5 +16,8 @@
     "express": "^5.3.0",
     "sequelize": "^6.37.8",
     "sqlite3": "^6.0.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

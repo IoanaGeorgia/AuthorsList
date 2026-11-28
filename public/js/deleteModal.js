@@ -1,4 +1,5 @@
 import { openModal, closeModal } from "./modal.js";
+import { setParams, clearModalParams } from "./urlState.js";
 
 const deleteEntryModalBtn = document.getElementById("deleteEntryModalBtn");
 const deletePreview = document.getElementById("deletePreview");
@@ -38,11 +39,28 @@ export function openDeleteModal(record) {
     deleteEntryModalBtn.disabled = false;
   }
 
+  setParams((p) => {
+    p.set("modal", "delete");
+    p.set("id", String(record.id));
+  });
+
   openModal({
     onClose: () => {
       currentRecord = null;
+      clearModalParams();
     },
   });
+}
+
+export function openDeleteModalFromURL() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("modal") !== "delete") return false;
+  const id = params.get("id");
+  if (!id) return false;
+  const record = getRecordsFn().find((r) => String(r.id) === String(id));
+  if (!record) return false;
+  openDeleteModal(record);
+  return true;
 }
 
 document.addEventListener("click", (e) => {

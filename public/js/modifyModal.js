@@ -1,4 +1,6 @@
 import { openModal, closeModal } from "./modal.js";
+import { clearModalParams } from "./urlState.js";
+import { validatePayload } from "./utils.js";
 
 const modifyForm = document.getElementById("modifyEntry");
 const deleteSection = document.getElementById("deleteEntry");
@@ -11,7 +13,9 @@ let onUpdatedCallback = null;
 let getRecordsFn = () => [];
 let modifyEndpointBase = "/api/modifyEntry";
 
-const AUTHOR_REGEX = /^[\p{L} .'-]+$/u;
+const URL_PARAMS = ["title", "author", "pageNumber", "country", "available"];
+
+let urlWriteTimer = null;
 
 function showError(msg) {
   if (errorEl) errorEl.textContent = msg || "";
@@ -42,34 +46,53 @@ function fillForm(record) {
   }
 }
 
-function validatePayload(data) {
-  clearInvalidMarks();
+function writeModifyFormToURL() {
+  if (!modifyForm || !currentRecord) return;
 
-  if (!data.title) {
-    markInvalid("title");
-    return "Title is required.";
+  const formData = new FormData(modifyForm);
+  const params = new URLSearchParams(location.search);
+
+  params.set("modal", "modify");
+  params.set("id", String(currentRecord.id));
+
+  const values = {
+    title: String(formData.get("title") ?? "").trim(),
+    author: String(formData.get("author") ?? "").trim(),
+    pageNumber: String(formData.get("pageNumber") ?? "").trim(),
+    country: String(formData.get("country") ?? "").trim(),
+    available: formData.get("available") === "on",
+  };
+
+  for (const key of URL_PARAMS) {
+    if (key === "available") {
+      if (values.available) params.set("available", "1");
+      else params.delete("available");
+    } else {
+      if (values[key]) params.set(key, values[key]);
+      else params.delete(key);
+    }
   }
 
-  if (!data.author) {
-    markInvalid("author");
-    return "Author is required.";
-  }
-  if (data.author.length < 2 || data.author.length > 100 || !AUTHOR_REGEX.test(data.author)) {
-    markInvalid("author");
-    return "Author contains invalid characters or length.";
-  }
+  const newUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}${location.hash}`;
+  history.replaceState(null, "", newUrl);
+}
 
-  if (!Number.isInteger(data.pageNumber) || data.pageNumber <= 0) {
-    markInvalid("pageNumber");
-    return "Pages must be a positive number.";
-  }
+function scheduleURLWrite() {
+  clearTimeout(urlWriteTimer);
+  urlWriteTimer = setTimeout(writeModifyFormToURL, 250);
+}
 
-  if (!data.country) {
-    markInvalid("country");
-    return "Country is required.";
-  }
+function populateFormFromURL() {
+  if (!modifyForm) return;
+  const params = new URLSearchParams(location.search);
 
-  return null;
+  if (params.has("title")) modifyForm.elements.title.value = params.get("title");
+  if (params.has("author")) modifyForm.elements.author.value = params.get("author");
+  if (params.has("pageNumber")) modifyForm.elements.pageNumber.value = params.get("pageNumber");
+  if (params.has("country")) modifyForm.elements.country.value = params.get("country");
+  if (params.has("available")) {
+    modifyForm.elements.available.checked = params.get("available") === "1";
+  }
 }
 
 function hideOtherSections() {
@@ -95,15 +118,34 @@ export function openModifyModal(record) {
   hideOtherSections();
   modifyForm.style.display = "flex";
 
+  writeModifyFormToURL();
+
   openModal({
     onClose: () => {
+      clearTimeout(urlWriteTimer);
+      urlWriteTimer = null;
       modifyForm.style.display = "none";
       restoreOtherSections();
       showError("");
       clearInvalidMarks();
       currentRecord = null;
+      clearModalParams();
     },
   });
+}
+
+export function openModifyModalFromURL() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("modal") !== "modify") return false;
+  const id = params.get("id");
+  if (!id) return false;
+  const record = getRecordsFn().find((r) => String(r.id) === String(id));
+  if (!record) return false;
+
+  openModifyModal(record);
+  populateFormFromURL();
+
+  return true;
 }
 
 document.addEventListener("click", (e) => {
@@ -119,11 +161,15 @@ document.addEventListener("click", (e) => {
   }
 });
 
+modifyForm?.addEventListener("input", scheduleURLWrite);
+modifyForm?.addEventListener("change", scheduleURLWrite);
+
 modifyForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentRecord) return;
 
   showError("");
+  clearInvalidMarks();
 
   const formData = new FormData(modifyForm);
   const payload = {
@@ -136,7 +182,8 @@ modifyForm?.addEventListener("submit", async (e) => {
 
   const validationError = validatePayload(payload);
   if (validationError) {
-    showError(validationError);
+    markInvalid(validationError.field);
+    showError(validationError.error);
     return;
   }
 
@@ -155,7 +202,7 @@ modifyForm?.addEventListener("submit", async (e) => {
         const errData = await res.json();
         if (errData?.error) message = errData.error;
       } catch {
-        console.log("Format is invalid")
+        console.log("Format is invalid");
       }
       throw new Error(message);
     }
