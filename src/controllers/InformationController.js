@@ -88,7 +88,7 @@ export const addEntry = async (req, res) => {
             return res.status(500).json({ error: "Entry could not be created." });
         }
 
-        return res.status(200).json({
+        return res.status(201).json({
             message: "Entry successfully created",
             data: newEntry,
         });
